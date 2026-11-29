@@ -20,8 +20,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("silocontrol-release.jks")
+            storePassword = "silocontrol2026"
+            keyAlias = "silocontrol_key"
+            keyPassword = "silocontrol2026"
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
