@@ -27,7 +27,6 @@ import androidx.compose.foundation.Image
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
     onRegisterClick: () -> Unit,
-    onPantallaNuevaClick: () -> Unit,
     viewModel: LoginViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -102,11 +101,6 @@ fun LoginScreen(
             Text("¿No tienes una cuenta?")
             TextButton(onClick = onRegisterClick) { Text("Regístrate", fontWeight = FontWeight.Bold) }
         }
-    }
-    Button(
-        onClick = onPantallaNuevaClick
-    ) {
-        Text("Ver pantalla")
     }
 
 }

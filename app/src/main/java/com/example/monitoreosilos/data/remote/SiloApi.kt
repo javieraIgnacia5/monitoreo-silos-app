@@ -1,5 +1,6 @@
 package com.example.monitoreosilos.data.remote
 
+import com.example.monitoreosilos.domain.model.Curso
 import com.example.monitoreosilos.domain.model.Silo
 import retrofit2.Response
 import retrofit2.http.*
@@ -34,4 +35,8 @@ interface SiloApi {
     suspend fun eliminarSilo(
         @Path("id") id: String
     ): Response<Unit>
+
+    // Consultar los cursos
+    @GET("api/cursos")
+    suspend fun obtenerCursos(): List<Curso>
 }

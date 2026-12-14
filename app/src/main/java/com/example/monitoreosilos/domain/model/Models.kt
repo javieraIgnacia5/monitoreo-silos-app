@@ -3,7 +3,54 @@ package com.example.monitoreosilos.domain.model
 enum class UserRole(val label: String) {
     OPERARIO("Operario"),
     SUPERVISOR("Supervisor"),
-    JEFATURA("Jefatura")
+    JEFATURA("Jefatura"),
+    ADMINISTRADOR("Administrador");
+
+    /** Polimorfismo: devuelve la subclase correspondiente al rol */
+    fun obtenerPerfil(): PerfilRol = when (this) {
+        OPERARIO -> PerfilOperario()
+        SUPERVISOR -> PerfilSupervisor()
+        JEFATURA -> PerfilJefatura()
+        ADMINISTRADOR -> PerfilAdministrador()
+    }
+}
+
+/** Clase base (Superclase) para aplicar Herencia y Polimorfismo (IE 1.3.1) */
+open class PerfilRol(
+    val role: UserRole,
+    val nivelAcceso: Int
+) {
+    open fun puedeCrearSilo(): Boolean = false
+    open fun puedeEditarSilo(): Boolean = false
+    open fun puedeEliminarSilo(): Boolean = false
+    open fun puedeRegistrarMovimiento(): Boolean = true
+    open fun resumenPermisos(): String = "Consulta general y registro de movimientos."
+}
+
+class PerfilOperario : PerfilRol(UserRole.OPERARIO, nivelAcceso = 1) {
+    override fun resumenPermisos(): String =
+        "Nivel 1 (Operario): Consulta silos y registra ingresos/salidas."
+}
+
+class PerfilSupervisor : PerfilRol(UserRole.SUPERVISOR, nivelAcceso = 2) {
+    override fun puedeEditarSilo(): Boolean = true
+    override fun resumenPermisos(): String =
+        "Nivel 2 (Supervisor): Edita parámetros de silos y gestiona movimientos."
+}
+
+class PerfilJefatura : PerfilRol(UserRole.JEFATURA, nivelAcceso = 3) {
+    override fun puedeCrearSilo(): Boolean = true
+    override fun puedeEditarSilo(): Boolean = true
+    override fun resumenPermisos(): String =
+        "Nivel 3 (Jefatura): Crea y edita silos, supervisa alertas y reportes."
+}
+
+class PerfilAdministrador : PerfilRol(UserRole.ADMINISTRADOR, nivelAcceso = 4) {
+    override fun puedeCrearSilo(): Boolean = true
+    override fun puedeEditarSilo(): Boolean = true
+    override fun puedeEliminarSilo(): Boolean = true
+    override fun resumenPermisos(): String =
+        "Nivel 4 (Administrador): Control total (crear, editar y eliminar silos)."
 }
 
 enum class SiloStatus(val label: String) {

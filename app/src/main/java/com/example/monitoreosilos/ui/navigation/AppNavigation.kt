@@ -1,4 +1,3 @@
-
 package com.example.monitoreosilos.ui.navigation
 
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -8,6 +7,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -25,12 +25,12 @@ import androidx.navigation.navArgument
 
 import com.example.monitoreosilos.ui.screens.AddSiloScreen
 import com.example.monitoreosilos.ui.screens.AlertsScreen
+import com.example.monitoreosilos.ui.screens.CursosScreen
 import com.example.monitoreosilos.ui.screens.EditSiloScreen
 import com.example.monitoreosilos.ui.screens.HistoryScreen
 import com.example.monitoreosilos.ui.screens.HomeScreen
 import com.example.monitoreosilos.ui.screens.LoginScreen
 import com.example.monitoreosilos.ui.screens.MovementScreen
-import com.example.monitoreosilos.ui.screens.PlaceholderScreen
 import com.example.monitoreosilos.ui.screens.RegisterScreen
 import com.example.monitoreosilos.ui.screens.SiloDetailScreen
 import com.example.monitoreosilos.ui.screens.SiloLocationScreen
@@ -40,9 +40,10 @@ import com.example.monitoreosilos.ui.screens.SiloCameraScreen
 import com.example.monitoreosilos.ui.screens.StatisticsScreen
 import com.example.monitoreosilos.ui.screens.ProfileScreen
 import com.example.monitoreosilos.data.repository.UserRepository
-import com.example.monitoreosilos.ui.screens.PerfilScreen
+
 import com.example.monitoreosilos.ui.screens.SettingsScreen
 import com.example.monitoreosilos.ui.screens.StorageScreen
+
 object Routes {
 
     // Pantallas principales
@@ -51,13 +52,12 @@ object Routes {
     const val REGISTER = "register"
     const val HOME = "home"
     const val SILOS = "silos"
+    const val CURSOS = "cursos"
 
     // Gestión de silos
     const val ADD_SILO = "add_silo"
     const val EDIT_SILO = "edit_silo"
     const val EDIT_SILO_ROUTE = "edit_silo/{siloId}"
-
-    const val PERFIL = "perfil"
 
     fun editSilo(id: String) = "edit_silo/$id"
 
@@ -119,6 +119,11 @@ private val bottomItems = listOf(
         Routes.ALERTS,
         "Alertas",
         Icons.Filled.Notifications
+    ),
+    BottomItem(
+        Routes.CURSOS,
+        "Cursos",
+        Icons.Filled.Star
     ),
     BottomItem(
         Routes.PROFILE,
@@ -212,14 +217,12 @@ fun AppNavigation() {
             composable(Routes.SPLASH) {
                 SplashScreen(
                     onFinished = {
-
                         navController.navigate(Routes.LOGIN) {
                             popUpTo(navController.graph.id) {
                                 inclusive = true
                             }
                             launchSingleTop = true
                         }
-
                     }
                 )
             }
@@ -237,9 +240,6 @@ fun AppNavigation() {
                     },
                     onRegisterClick = {
                         navController.goTo(Routes.REGISTER)
-                    },
-                    onPantallaNuevaClick = {
-                        navController.goTo(Routes.PERFIL)
                     }
                 )
             }
@@ -325,12 +325,10 @@ fun AppNavigation() {
 
                         navController.goTo(Routes.location(id))
                     },
-
                     onCamera = {
                         val id = entry.arguments?.getString("siloId") ?: ""
                         navController.goTo(Routes.camera(id))
                     },
-
                     onEdit = {
                         navController.goTo(Routes.editSilo(it))
                     },
@@ -428,8 +426,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Cámara (pendiente) ----------
-
+            // ---------- Cámara ----------
 
             composable(
                 route = Routes.CAMERA_ROUTE,
@@ -451,9 +448,7 @@ fun AppNavigation() {
                 )
             }
 
-
-            // ---------- Estadísticas (pendiente) ----------
-
+            // ---------- Estadísticas ----------
 
             composable(Routes.STATS) {
                 StatisticsScreen(
@@ -462,8 +457,6 @@ fun AppNavigation() {
                     }
                 )
             }
-
-
 
             // ---------- Perfil de usuario ----------
 
@@ -488,9 +481,7 @@ fun AppNavigation() {
                 )
             }
 
-
-            // ---------- Configuración (pendiente) ----------
-
+            // ---------- Configuración ----------
 
             composable(Routes.SETTINGS) {
                 SettingsScreen(
@@ -503,8 +494,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Almacenamiento local (pendiente) ----------
-
+            // ---------- Almacenamiento local ----------
 
             composable(Routes.STORAGE) {
                 StorageScreen(
@@ -514,16 +504,13 @@ fun AppNavigation() {
                 )
             }
 
+            // ---------- Cursos (Defensa) ----------
 
-            composable(Routes.PERFIL) {
-                PerfilScreen()
-
-
+            composable(Routes.CURSOS) {
+                CursosScreen()
             }
+
 
         }
     }
-
 }
-
-
