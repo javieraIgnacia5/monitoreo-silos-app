@@ -1,5 +1,4 @@
-
-package com.example.monitoreosilos.data.local
+﻿package com.example.monitoreosilos.data.local
 
 import com.example.monitoreosilos.domain.model.Silo
 
@@ -11,7 +10,10 @@ fun Silo.toEntity(): SiloEntity {
         farm = farm,
         capacityTon = capacityTon,
         currentTon = currentTon,
-        updatedAt = updatedAt
+        updatedAt = updatedAt,
+        locationAddress = locationAddress,
+        latitude = latitude,
+        longitude = longitude
     )
 }
 
@@ -23,6 +25,9 @@ fun SiloEntity.toDomain(): Silo {
         farm = farm,
         capacityTon = capacityTon,
         currentTon = currentTon,
-        updatedAt = updatedAt
+        updatedAt = updatedAt,
+        locationAddress = locationAddress,
+        latitude = latitude,
+        longitude = longitude
     )
 }

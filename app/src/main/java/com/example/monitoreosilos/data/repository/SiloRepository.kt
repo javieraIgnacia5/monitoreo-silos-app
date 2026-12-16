@@ -32,7 +32,7 @@ object SiloRepository {
     private lateinit var prefs: SharedPreferences
     private lateinit var database: SiloDatabase
 
-    private val remoteDataSource = SiloRemoteDataSource()
+    internal var remoteDataSource = SiloRemoteDataSource()
 
     private val repositoryScope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO

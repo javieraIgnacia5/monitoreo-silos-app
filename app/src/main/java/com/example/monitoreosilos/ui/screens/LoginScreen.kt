@@ -27,6 +27,7 @@ import androidx.compose.foundation.Image
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
     onRegisterClick: () -> Unit,
+    onRecoverPasswordClick: () -> Unit,
     viewModel: LoginViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -76,7 +77,9 @@ fun LoginScreen(
             isPassword = true
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = {}) { Text("¿Olvidaste tu contraseña?") }
+            TextButton(onClick = onRecoverPasswordClick) {
+                Text("¿Olvidaste tu contraseña?")
+            }
         }
 
         Button(

@@ -29,7 +29,6 @@ object UserRepository {
 
     /** Se llama una sola vez desde MainActivity. Precarga los 4 roles y recupera sesión. */
     fun init(context: Context) {
-        if (::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences("usuarios", Context.MODE_PRIVATE)
         seedDefaultUsers()
         val sessionEmail = prefs.getString("session_email", null)

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.monitoreosilos.data.repository.SiloRepository
+import com.example.monitoreosilos.data.repository.UserRepository
 import com.example.monitoreosilos.ui.components.BarChart
 import com.example.monitoreosilos.ui.components.CircleGauge
 import com.example.monitoreosilos.ui.components.SiloHeaderImage
@@ -33,7 +35,6 @@ import com.example.monitoreosilos.ui.components.color
 import com.example.monitoreosilos.util.formatTon
 import com.example.monitoreosilos.viewmodel.SiloDetailViewModel
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.filled.CameraAlt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,14 +51,22 @@ fun SiloDetailScreen(
     val flow = remember(siloId) {
         viewModel.silo(siloId)
     }
+
     val silo by flow.collectAsState()
+
+    val currentUser by UserRepository.currentUser.collectAsState()
+
+    val puedeEditar = currentUser?.perfil?.puedeEditarSilo() == true
+    val puedeEliminar = currentUser?.perfil?.puedeEliminarSilo() == true
 
     var showDeleteDialog by remember {
         mutableStateOf(false)
     }
+
     var deleteError by remember {
         mutableStateOf<String?>(null)
     }
+
     var isDeleting by remember {
         mutableStateOf(false)
     }
@@ -88,13 +97,15 @@ fun SiloDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = { onEdit(siloId) }
-                    ) {
-                        Icon(
-                            Icons.Filled.Edit,
-                            contentDescription = "Editar silo"
-                        )
+                    if (puedeEditar) {
+                        IconButton(
+                            onClick = { onEdit(siloId) }
+                        ) {
+                            Icon(
+                                Icons.Filled.Edit,
+                                contentDescription = "Editar silo"
+                            )
+                        }
                     }
 
                     IconButton(onClick = onLocation) {
@@ -110,7 +121,6 @@ fun SiloDetailScreen(
                             contentDescription = "Fotografía del silo"
                         )
                     }
-
                 }
             )
         }
@@ -234,8 +244,7 @@ fun SiloDetailScreen(
 
                 Spacer(Modifier.height(16.dp))
 
-                // ---------- Ubicación del silo ----------
-
+                // Ubicación del silo
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
@@ -251,7 +260,6 @@ fun SiloDetailScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-
                         Row(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -276,7 +284,6 @@ fun SiloDetailScreen(
                         ) {
                             Text("Ubicación no registrada")
                         } else {
-
                             if (s.locationAddress.isNotBlank()) {
                                 Text(s.locationAddress)
                             }
@@ -296,7 +303,6 @@ fun SiloDetailScreen(
                 }
 
                 Spacer(Modifier.height(16.dp))
-
 
                 Text(
                     "Nivel en los últimos 7 días",
@@ -350,29 +356,31 @@ fun SiloDetailScreen(
 
                 Spacer(Modifier.height(12.dp))
 
-                // Botón para eliminar el silo
-                OutlinedButton(
-                    onClick = {
-                        deleteError = null
-                        showDeleteDialog = true
-                    },
-                    enabled = !isDeleting,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Icon(
-                        Icons.Filled.Delete,
-                        contentDescription = null
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Eliminar silo",
-                        fontWeight = FontWeight.Bold
-                    )
+                // Botón para eliminar el silo: solo con permiso
+                if (puedeEliminar) {
+                    OutlinedButton(
+                        onClick = {
+                            deleteError = null
+                            showDeleteDialog = true
+                        },
+                        enabled = !isDeleting,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        )
+                    ) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = null
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "Eliminar silo",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 if (deleteError != null) {
@@ -387,7 +395,7 @@ fun SiloDetailScreen(
     }
 
     // Ventana de confirmación de eliminación
-    if (showDeleteDialog) {
+    if (showDeleteDialog && puedeEliminar) {
         AlertDialog(
             onDismissRequest = {
                 if (!isDeleting) {

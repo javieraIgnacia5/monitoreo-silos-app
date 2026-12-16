@@ -1,3 +1,4 @@
+
 package com.example.monitoreosilos.ui.screens
 
 import androidx.compose.foundation.layout.*
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.monitoreosilos.data.repository.UserRepository
 import com.example.monitoreosilos.ui.components.SiloCard
 import com.example.monitoreosilos.viewmodel.SilosViewModel
 
@@ -26,37 +28,68 @@ fun SilosScreen(
 ) {
     val list by viewModel.filtered.collectAsState()
     val query by viewModel.query.collectAsState()
+    val currentUser by UserRepository.currentUser.collectAsState()
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    val puedeCrear = currentUser?.perfil?.puedeCrearSilo() == true
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+    ) {
         Spacer(Modifier.height(16.dp))
+
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Mis silos", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            FilledIconButton(
-                onClick = onAddClick,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = MaterialTheme.colorScheme.onSecondary
-                )
-            ) { Icon(Icons.Filled.Add, contentDescription = "Registrar movimiento") }
+            Text(
+                "Mis silos",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            if (puedeCrear) {
+                FilledIconButton(
+                    onClick = onAddClick,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
+                ) {
+                    Icon(
+                        Icons.Filled.Add,
+                        contentDescription = "Agregar silo"
+                    )
+                }
+            }
         }
+
         Spacer(Modifier.height(12.dp))
+
         OutlinedTextField(
             value = query,
             onValueChange = viewModel::onQueryChange,
             placeholder = { Text("Buscar silo...") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            leadingIcon = {
+                Icon(Icons.Filled.Search, contentDescription = null)
+            },
             singleLine = true,
             shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth()
         )
+
         Spacer(Modifier.height(12.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             items(list, key = { it.id }) { silo ->
-                SiloCard(silo, onClick = { onSiloClick(silo.id) })
+                SiloCard(
+                    silo,
+                    onClick = { onSiloClick(silo.id) }
+                )
             }
         }
     }

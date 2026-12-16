@@ -1,6 +1,12 @@
+
 package com.example.monitoreosilos.ui.navigation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -11,9 +17,12 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -23,6 +32,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 
+import com.example.monitoreosilos.data.repository.UserRepository
 import com.example.monitoreosilos.ui.screens.AddSiloScreen
 import com.example.monitoreosilos.ui.screens.AlertsScreen
 import com.example.monitoreosilos.ui.screens.CursosScreen
@@ -31,25 +41,24 @@ import com.example.monitoreosilos.ui.screens.HistoryScreen
 import com.example.monitoreosilos.ui.screens.HomeScreen
 import com.example.monitoreosilos.ui.screens.LoginScreen
 import com.example.monitoreosilos.ui.screens.MovementScreen
+import com.example.monitoreosilos.ui.screens.ProfileScreen
+import com.example.monitoreosilos.ui.screens.RecoverPasswordScreen
 import com.example.monitoreosilos.ui.screens.RegisterScreen
+import com.example.monitoreosilos.ui.screens.SettingsScreen
+import com.example.monitoreosilos.ui.screens.SiloCameraScreen
 import com.example.monitoreosilos.ui.screens.SiloDetailScreen
 import com.example.monitoreosilos.ui.screens.SiloLocationScreen
 import com.example.monitoreosilos.ui.screens.SilosScreen
 import com.example.monitoreosilos.ui.screens.SplashScreen
-import com.example.monitoreosilos.ui.screens.SiloCameraScreen
 import com.example.monitoreosilos.ui.screens.StatisticsScreen
-import com.example.monitoreosilos.ui.screens.ProfileScreen
-import com.example.monitoreosilos.data.repository.UserRepository
-
-import com.example.monitoreosilos.ui.screens.SettingsScreen
 import com.example.monitoreosilos.ui.screens.StorageScreen
 
 object Routes {
 
-    // Pantallas principales
     const val SPLASH = "splash"
     const val LOGIN = "login"
     const val REGISTER = "register"
+    const val RECOVER_PASSWORD = "recover_password"
     const val HOME = "home"
     const val SILOS = "silos"
     const val CURSOS = "cursos"
@@ -77,16 +86,18 @@ object Routes {
     // Alertas
     const val ALERTS = "alerts"
 
-    // Ubicación de silos
+    // Ubicación
     const val LOCATION = "location"
     const val LOCATION_ROUTE = "location/{siloId}"
 
     fun location(id: String) = "location/$id"
 
+    // Cámara
     const val CAMERA = "camera"
     const val CAMERA_ROUTE = "camera/{siloId}"
 
     fun camera(id: String) = "camera/$id"
+
     const val STATS = "stats"
     const val PROFILE = "profile"
     const val SETTINGS = "settings"
@@ -100,36 +111,12 @@ private data class BottomItem(
 )
 
 private val bottomItems = listOf(
-    BottomItem(
-        Routes.HOME,
-        "Inicio",
-        Icons.Filled.Home
-    ),
-    BottomItem(
-        Routes.SILOS,
-        "Silos",
-        Icons.Filled.Inventory2
-    ),
-    BottomItem(
-        Routes.HISTORY,
-        "Movimientos",
-        Icons.Filled.SwapHoriz
-    ),
-    BottomItem(
-        Routes.ALERTS,
-        "Alertas",
-        Icons.Filled.Notifications
-    ),
-    BottomItem(
-        Routes.CURSOS,
-        "Cursos",
-        Icons.Filled.Star
-    ),
-    BottomItem(
-        Routes.PROFILE,
-        "Perfil",
-        Icons.Filled.Person
-    )
+    BottomItem(Routes.HOME, "Inicio", Icons.Filled.Home),
+    BottomItem(Routes.SILOS, "Silos", Icons.Filled.Inventory2),
+    BottomItem(Routes.HISTORY, "Movimientos", Icons.Filled.SwapHoriz),
+    BottomItem(Routes.ALERTS, "Alertas", Icons.Filled.Notifications),
+    BottomItem(Routes.CURSOS, "Cursos", Icons.Filled.Star),
+    BottomItem(Routes.PROFILE, "Perfil", Icons.Filled.Person)
 )
 
 private fun NavController.goTo(route: String) = navigate(route)
@@ -149,11 +136,12 @@ fun AppNavigation() {
 
     val navController = rememberNavController()
 
-    val backStackEntry by
-    navController.currentBackStackEntryAsState()
+    // Usuario y permisos del perfil actual
+    val currentUser by UserRepository.currentUser.collectAsState()
+    val perfil = currentUser?.perfil
 
+    val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-
     val activeTab = tabFor(currentRoute)
 
     Scaffold(
@@ -169,12 +157,10 @@ fun AppNavigation() {
                             onClick = {
                                 navController.navigate(item.route) {
                                     popUpTo(
-                                        navController.graph
-                                            .findStartDestination().id
+                                        navController.graph.findStartDestination().id
                                     ) {
                                         saveState = true
                                     }
-
                                     launchSingleTop = true
                                     restoreState = true
                                 }
@@ -188,15 +174,11 @@ fun AppNavigation() {
                             label = {
                                 Text(item.title)
                             },
-                            colors =
-                                NavigationBarItemDefaults.colors(
-                                    selectedIconColor =
-                                        MaterialTheme.colorScheme.onPrimary,
-                                    selectedTextColor =
-                                        MaterialTheme.colorScheme.primary,
-                                    indicatorColor =
-                                        MaterialTheme.colorScheme.primary
-                                )
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primary
+                            )
                         )
                     }
                 }
@@ -212,8 +194,7 @@ fun AppNavigation() {
                 .consumeWindowInsets(padding)
         ) {
 
-            // ---------- Splash ----------
-
+            // Splash
             composable(Routes.SPLASH) {
                 SplashScreen(
                     onFinished = {
@@ -227,8 +208,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Inicio de sesión ----------
-
+            // Inicio de sesión
             composable(Routes.LOGIN) {
                 LoginScreen(
                     onLoginSuccess = {
@@ -240,12 +220,23 @@ fun AppNavigation() {
                     },
                     onRegisterClick = {
                         navController.goTo(Routes.REGISTER)
+                    },
+                    onRecoverPasswordClick = {
+                        navController.navigate(Routes.RECOVER_PASSWORD)
                     }
                 )
             }
 
-            // ---------- Registro ----------
+            // Recuperar contraseña
+            composable(Routes.RECOVER_PASSWORD) {
+                RecoverPasswordScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
 
+            // Registro
             composable(Routes.REGISTER) {
                 RegisterScreen(
                     onBack = {
@@ -257,8 +248,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Inicio ----------
-
+            // Inicio
             composable(Routes.HOME) {
                 HomeScreen(
                     onSiloClick = {
@@ -273,34 +263,42 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Lista de silos ----------
-
+            // Lista de silos
             composable(Routes.SILOS) {
                 SilosScreen(
                     onSiloClick = {
                         navController.goTo(Routes.detail(it))
                     },
                     onAddClick = {
-                        navController.goTo(Routes.ADD_SILO)
+                        if (perfil?.puedeCrearSilo() == true) {
+                            navController.goTo(Routes.ADD_SILO)
+                        }
                     }
                 )
             }
 
-            // ---------- Agregar silo ----------
-
+            // Agregar silo: Jefatura y Administrador
             composable(Routes.ADD_SILO) {
-                AddSiloScreen(
-                    onBack = {
-                        navController.popBackStack()
-                    },
-                    onSaved = { _, _, _, _, _ ->
-                        navController.popBackStack()
-                    }
-                )
+                if (perfil?.puedeCrearSilo() == true) {
+                    AddSiloScreen(
+                        onBack = {
+                            navController.popBackStack()
+                        },
+                        onSaved = { _, _, _, _, _ ->
+                            navController.popBackStack()
+                        }
+                    )
+                } else {
+                    PermissionDeniedScreen(
+                        message = "No tienes permisos para crear silos.",
+                        onBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
             }
 
-            // ---------- Detalle del silo ----------
-
+            // Detalle del silo
             composable(
                 route = Routes.DETAIL_ROUTE,
                 arguments = listOf(
@@ -311,26 +309,29 @@ fun AppNavigation() {
             ) { entry ->
 
                 SiloDetailScreen(
-                    siloId =
-                        entry.arguments?.getString("siloId") ?: "",
+                    siloId = entry.arguments?.getString("siloId") ?: "",
                     onBack = {
                         navController.popBackStack()
                     },
                     onRegister = {
-                        navController.goTo(Routes.movement(it))
+                        if (perfil?.puedeRegistrarMovimiento() == true) {
+                            navController.goTo(Routes.movement(it))
+                        }
                     },
                     onLocation = {
-                        val id =
-                            entry.arguments?.getString("siloId") ?: ""
-
-                        navController.goTo(Routes.location(id))
+                        if (perfil?.puedeEditarSilo() == true) {
+                            val id = entry.arguments?.getString("siloId") ?: ""
+                            navController.goTo(Routes.location(id))
+                        }
                     },
                     onCamera = {
                         val id = entry.arguments?.getString("siloId") ?: ""
                         navController.goTo(Routes.camera(id))
                     },
                     onEdit = {
-                        navController.goTo(Routes.editSilo(it))
+                        if (perfil?.puedeEditarSilo() == true) {
+                            navController.goTo(Routes.editSilo(it))
+                        }
                     },
                     onDeleted = {
                         navController.popBackStack()
@@ -338,8 +339,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Editar silo ----------
-
+            // Editar silo: Supervisor, Jefatura y Administrador
             composable(
                 route = Routes.EDIT_SILO_ROUTE,
                 arguments = listOf(
@@ -349,20 +349,27 @@ fun AppNavigation() {
                 )
             ) { entry ->
 
-                EditSiloScreen(
-                    siloId =
-                        entry.arguments?.getString("siloId") ?: "",
-                    onBack = {
-                        navController.popBackStack()
-                    },
-                    onSaved = {
-                        navController.popBackStack()
-                    }
-                )
+                if (perfil?.puedeEditarSilo() == true) {
+                    EditSiloScreen(
+                        siloId = entry.arguments?.getString("siloId") ?: "",
+                        onBack = {
+                            navController.popBackStack()
+                        },
+                        onSaved = {
+                            navController.popBackStack()
+                        }
+                    )
+                } else {
+                    PermissionDeniedScreen(
+                        message = "No tienes permisos para editar silos.",
+                        onBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
             }
 
-            // ---------- Ubicación manual y GPS ----------
-
+            // Ubicación manual y GPS
             composable(
                 route = Routes.LOCATION_ROUTE,
                 arguments = listOf(
@@ -372,20 +379,27 @@ fun AppNavigation() {
                 )
             ) { entry ->
 
-                SiloLocationScreen(
-                    siloId =
-                        entry.arguments?.getString("siloId") ?: "",
-                    onBack = {
-                        navController.popBackStack()
-                    },
-                    onSaved = {
-                        navController.popBackStack()
-                    }
-                )
+                if (perfil?.puedeEditarSilo() == true) {
+                    SiloLocationScreen(
+                        siloId = entry.arguments?.getString("siloId") ?: "",
+                        onBack = {
+                            navController.popBackStack()
+                        },
+                        onSaved = {
+                            navController.popBackStack()
+                        }
+                    )
+                } else {
+                    PermissionDeniedScreen(
+                        message = "No tienes permisos para modificar la ubicación.",
+                        onBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
             }
 
-            // ---------- Registrar movimiento ----------
-
+            // Registrar movimiento
             composable(
                 route = Routes.MOVEMENT_ROUTE,
                 arguments = listOf(
@@ -397,8 +411,7 @@ fun AppNavigation() {
             ) { entry ->
 
                 MovementScreen(
-                    initialSiloId =
-                        entry.arguments?.getString("siloId") ?: "",
+                    initialSiloId = entry.arguments?.getString("siloId") ?: "",
                     onBack = {
                         navController.popBackStack()
                     },
@@ -410,14 +423,12 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Historial ----------
-
+            // Historial
             composable(Routes.HISTORY) {
                 HistoryScreen()
             }
 
-            // ---------- Alertas ----------
-
+            // Alertas
             composable(Routes.ALERTS) {
                 AlertsScreen(
                     onBack = {
@@ -426,8 +437,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Cámara ----------
-
+            // Cámara
             composable(
                 route = Routes.CAMERA_ROUTE,
                 arguments = listOf(
@@ -448,8 +458,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Estadísticas ----------
-
+            // Estadísticas
             composable(Routes.STATS) {
                 StatisticsScreen(
                     onBack = {
@@ -458,8 +467,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Perfil de usuario ----------
-
+            // Perfil
             composable(Routes.PROFILE) {
                 ProfileScreen(
                     onStatistics = {
@@ -481,8 +489,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Configuración ----------
-
+            // Configuración
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     onBack = {
@@ -494,8 +501,7 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Almacenamiento local ----------
-
+            // Almacenamiento local
             composable(Routes.STORAGE) {
                 StorageScreen(
                     onBack = {
@@ -504,13 +510,50 @@ fun AppNavigation() {
                 )
             }
 
-            // ---------- Cursos (Defensa) ----------
-
+            // Cursos
             composable(Routes.CURSOS) {
                 CursosScreen()
             }
+        }
+    }
+}
 
+// Pantalla para accesos sin permiso
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PermissionDeniedScreen(
+    message: String,
+    onBack: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("Acceso restringido")
+                }
+            )
+        }
+    ) { padding ->
 
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.error
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(onClick = onBack) {
+                Text("Volver")
+            }
         }
     }
 }
