@@ -1,6 +1,6 @@
 
 import org.gradle.testing.jacoco.tasks.JacocoReport
-
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -59,6 +59,13 @@ android {
         unitTests.all {
             it.jvmArgs("-Dnet.bytebuddy.experimental=true")
         }
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    configure<JacocoTaskExtension> {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
     }
 }
 
